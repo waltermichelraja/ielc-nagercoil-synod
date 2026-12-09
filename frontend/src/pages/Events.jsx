@@ -1,86 +1,118 @@
-import { useEffect, useState } from"react";
+import{useEffect,useRef,useState}from"react";
 import events from"../data/events.js";
 
 function EventCards({items,showCircle=false,onImageClick}){
-  const [expanded,setExpanded]=useState({});
+  const[expanded,setExpanded]=useState({});
+  const[hasMore,setHasMore]=useState({});
+  const measureRefs=useRef([]);
+
+  useEffect(()=>{
+    const measureOverflow=()=>{
+      const result={};
+
+      items.forEach((event,i)=>{
+        const element=measureRefs.current[i];
+
+        if(!element){
+          result[i]=false;
+          return;
+        }
+
+        const paragraph=element.querySelector("p");
+        const lineHeight=paragraph
+          ?parseFloat(getComputedStyle(paragraph).lineHeight)
+          :24;
+
+        result[i]=element.scrollHeight>lineHeight*3+1;
+      });
+
+      setHasMore(result);
+    };
+
+    measureOverflow();
+
+    const observer=new ResizeObserver(measureOverflow);
+
+    measureRefs.current.forEach(element=>{
+      if(element)observer.observe(element);
+    });
+
+    window.addEventListener("resize",measureOverflow);
+
+    return()=>{
+      observer.disconnect();
+      window.removeEventListener("resize",measureOverflow);
+    };
+  },[items]);
 
   if(!items||items.length===0){
     return <p>No upcoming events have been published yet.</p>;
   }
 
-  const toggleExpanded=(index)=>{
-    setExpanded((current)=>({...current,[index]:!current[index]}));
+  const toggleExpanded=i=>{
+    setExpanded(current=>({...current,[i]:!current[i]}));
   };
 
   return(
-    <div className="card-grid">
+    <div className="card-grid event-card-grid">
       {items.map((event,i)=>{
         const isExpanded=Boolean(expanded[i]);
-        const hasMore=Boolean(event.description&&event.description.length>180);
 
         return(
-          <article className="card" key={i} style={{height:"350px",display:"flex",flexDirection:"column",overflow:"hidden"}}>
-            <button
-              type="button"
-              onClick={()=>event.image&&onImageClick(event.image,event.title)}
-              disabled={!event.image}
-              aria-label={event.image?`View image for ${event.title}`:"Event image unavailable"}
-              style={{display:"block",width:"100%",height:"180px",padding:0,border:0,background:"transparent",cursor:event.image?"zoom-in":"default",flexShrink:0,overflow:"hidden"}}
-            >
-              {event.image&&(
+          <article className="card event-card" key={`${event.title}-${i}`}>
+            {event.image&&(
+              <button
+                type="button"
+                className="event-card__image-button"
+                onClick={()=>onImageClick(event.image,event.title)}
+                aria-label={`View image for ${event.title}`}
+              >
                 <img
                   src={event.image}
                   alt={event.title||"Event"}
-                  style={{display:"block",width:"100%",height:"180px",objectFit:"cover",margin:0}}
+                  className="event-card__image"
+                  loading="lazy"
                 />
+              </button>
+            )}
+
+            <div className="event-card__body">
+              {showCircle&&event.circle&&(
+                <p className="role">{event.circle}</p>
               )}
-            </button>
 
-            <div style={{display:"flex",flexDirection:"column",flex:1,minHeight:0,paddingTop:"0.65rem"}}>
-              {showCircle&&<p className="role">{event.circle}</p>}
               <h3>{event.title}</h3>
-              <p className="role">{event.date}</p>
 
-              <div style={{display:"flex",flexDirection:"column",minHeight:0,flex:1}}>
-                <div
-                  style={{
-                    overflowY:isExpanded?"auto":"hidden",
-                    maxHeight:isExpanded?"105px":"72px",
-                    paddingRight:"0.25rem"
-                  }}
-                >
-                  <p
-                    style={{
-                      marginBottom:0,
-                      display:isExpanded?"block":"-webkit-box",
-                      WebkitBoxOrient:"vertical",
-                      WebkitLineClamp:isExpanded?"unset":3,
-                      overflow:isExpanded?"visible":"hidden"
-                    }}
-                  >
+              {event.date&&(
+                <p className="role event-card__date">{event.date}</p>
+              )}
+
+              {event.description&&(
+                <div className="event-card__description-wrap">
+                  <p className={`event-card__description${isExpanded?" is-expanded":""}`}>
                     {event.description}
                   </p>
-                </div>
 
-                {hasMore&&(
-                  <button
-                    type="button"
-                    onClick={()=>toggleExpanded(i)}
-                    style={{
-                      alignSelf:"flex-start",
-                      marginTop:"0.4rem",
-                      padding:0,
-                      border:0,
-                      background:"transparent",
-                      color:"var(--accent,#b44622)",
-                      fontWeight:600,
-                      cursor:"pointer"
-                    }}
+                  <div
+                    className="event-card__description-measure"
+                    ref={element=>measureRefs.current[i]=element}
+                    aria-hidden="true"
                   >
-                    {isExpanded?"Show less":"More..."}
-                  </button>
-                )}
-              </div>
+                    <p>{event.description}</p>
+                  </div>
+                </div>
+              )}
+
+              {hasMore[i]&&(
+                <button
+                  type="button"
+                  className="event-card__toggle"
+                  onClick={()=>toggleExpanded(i)}
+                  aria-expanded={isExpanded}
+                >
+                  {isExpanded?"Show less":"Show more"}
+                </button>
+              )}
             </div>
           </article>
         );
@@ -93,7 +125,7 @@ function ImageModal({image,title,onClose}){
   useEffect(()=>{
     if(!image)return;
 
-    const handleKeyDown=(event)=>{
+    const handleKeyDown=event=>{
       if(event.key==="Escape")onClose();
     };
 
@@ -110,40 +142,42 @@ function ImageModal({image,title,onClose}){
 
   return(
     <div
+      className="event-image-modal"
       role="dialog"
       aria-modal="true"
       aria-label={title?`${title} image`:"Event image"}
       onClick={onClose}
-      style={{position:"fixed",inset:0,zIndex:9999,display:"flex",alignItems:"center",justifyContent:"center",padding:"2rem",background:"rgba(0,0,0,0.82)"}}
     >
       <button
         type="button"
+        className="event-image-modal__close"
         onClick={onClose}
         aria-label="Close image"
-        style={{position:"absolute",top:"1rem",right:"1rem",width:"42px",height:"42px",border:"1px solid rgba(255,255,255,0.5)",borderRadius:"50%",background:"rgba(0,0,0,0.5)",color:"#fff",fontSize:"1.5rem",lineHeight:1,cursor:"pointer",zIndex:1}}
       >
         ×
       </button>
+
       <img
         src={image}
         alt={title||"Event"}
-        onClick={(event)=>event.stopPropagation()}
-        style={{display:"block",maxWidth:"min(100%,1200px)",maxHeight:"calc(100vh - 4rem)",width:"auto",height:"auto",objectFit:"contain",boxShadow:"0 12px 40px rgba(0,0,0,0.45)"}}
+        className="event-image-modal__image"
+        onClick={event=>event.stopPropagation()}
       />
     </div>
   );
 }
 
 export default function Events(){
-  const [selectedImage,setSelectedImage]=useState(null);
+  const[selectedImage,setSelectedImage]=useState(null);
 
   return(
     <>
-      <section className="section">
+      <section className="section events-page">
         <div className="container">
           <span className="eyebrow">What's Happening</span>
           <h1>Events</h1>
           <h2>Upcoming Events</h2>
+
           <EventCards
             items={events.upcomingEvents}
             onImageClick={(image,title)=>setSelectedImage({image,title})}
@@ -151,9 +185,10 @@ export default function Events(){
         </div>
       </section>
 
-      <section className="section section-alt">
+      <section className="section section-alt events-page">
         <div className="container">
           <h2>Synod Events</h2>
+
           <EventCards
             items={events.synodEvents}
             onImageClick={(image,title)=>setSelectedImage({image,title})}
@@ -161,9 +196,10 @@ export default function Events(){
         </div>
       </section>
 
-      <section className="section">
+      <section className="section events-page">
         <div className="container">
           <h2>Circle Events</h2>
+
           <EventCards
             items={events.circleEvents}
             showCircle
@@ -172,9 +208,10 @@ export default function Events(){
         </div>
       </section>
 
-      <section className="section section-alt">
+      <section className="section section-alt events-page">
         <div className="container">
           <h2>School Events</h2>
+
           <EventCards
             items={events.schoolEvents}
             onImageClick={(image,title)=>setSelectedImage({image,title})}
