@@ -321,9 +321,9 @@ nav.main-nav a[aria-current="page"] {
 .card h3 { margin-bottom: 0.25rem; }
 .card p { text-align:left; text-justify:auto; }
 .card .role { font-family: var(--font-mono); font-size: 0.78rem; color: var(--color-palmyra); text-transform: uppercase; letter-spacing: 0.06em; }
-.person-photo-frame {
-  position:relative;
-  isolation:isolate;
+
+
+.person-photo-frame{
   display:block;
   width:110px;
   height:140px;
@@ -331,38 +331,19 @@ nav.main-nav a[aria-current="page"] {
   overflow:hidden;
   border:2px solid var(--color-gold);
   border-radius:50%;
-  background:var(--color-mist-2);
+  background:#fff;
 }
-.person-photo-frame::before {
-  content:"";
-  position:absolute;
-  inset:-24px;
-  z-index:0;
-  background-image:var(--person-photo);
-  background-position:center;
-  background-size:cover;
-  filter:blur(26px) saturate(.68) brightness(1.06);
-  opacity:.34;
-  transform:scale(1.24);
+.person-photo-frame::before,
+.person-photo-frame::after{
+  content:none;
 }
-.person-photo-frame::after {
-  content:"";
-  position:absolute;
-  inset:0;
-  z-index:2;
-  pointer-events:none;
-  background:radial-gradient(ellipse at center,transparent 62%,rgba(237,241,240,.2) 100%);
-}
-.person-photo {
-  position:relative;
-  z-index:1;
+.person-photo{
   display:block;
   width:100%;
   height:100%;
-  object-fit:contain;
-  object-position:center;
-  -webkit-mask-image:radial-gradient(ellipse 84% 88% at center,#000 88%,rgba(0,0,0,.9) 94%,transparent 100%);
-  mask-image:radial-gradient(ellipse 84% 88% at center,#000 88%,rgba(0,0,0,.9) 94%,transparent 100%);
+  object-fit:cover;
+  object-position:center 25%;
+  border-radius:50%;
 }
 /* ---------- Responsive Event Cards ---------- */
 .events-page .event-card-grid{
