@@ -21,7 +21,9 @@ export default function Leadership() {
               const person = synodBearers[key];
               return (
                 <div className="card" key={key}>
-                  <img className="person-photo" src={person.photo} alt="" />
+                  <span className="person-photo-frame" style={{ "--person-photo": `url("${person.photo}")` }}>
+                    <img className="person-photo" src={person.photo} alt="" loading="lazy" />
+                  </span>
                   <p className="role">{role}</p>
                   <h3>{person.name}</h3>
                   {person.phone && <p>{person.phone}</p>}
@@ -38,7 +40,9 @@ export default function Leadership() {
           <div className="card-grid">
             {synodBearers.executiveMembers.map((member, i) => (
               <div className="card" key={i}>
-                <img className="person-photo" src={member.photo} alt="" />
+                <span className="person-photo-frame" style={{ "--person-photo": `url("${member.photo}")` }}>
+                  <img className="person-photo" src={member.photo} alt="" loading="lazy" />
+                </span>
                 <h3>{member.name}</h3>
                 <p className="role">{member.place}</p>
                 {member.phone && <p>{member.phone}</p>}
@@ -53,7 +57,9 @@ export default function Leadership() {
           <div className="card-grid">
             {synodBearers.officeStaffs.map((staff,i)=>(
               <div className="card" key={i}>
-                <img className="person-photo" src={staff.photo} alt="" />
+                <span className="person-photo-frame" style={{ "--person-photo": `url("${staff.photo}")` }}>
+                  <img className="person-photo" src={staff.photo} alt="" loading="lazy" />
+                </span>
                 <h3>{staff.name}</h3>
                 <p className="role">{staff.place}</p>
                 {staff.phone&&<p>{staff.phone}</p>}
