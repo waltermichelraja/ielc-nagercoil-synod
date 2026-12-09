@@ -336,14 +336,22 @@ nav.main-nav a[aria-current="page"] {
 .person-photo-frame::before {
   content:"";
   position:absolute;
-  inset:-12px;
+  inset:-18px;
   z-index:0;
   background-image:var(--person-photo);
   background-position:center;
   background-size:cover;
-  filter:blur(10px);
-  opacity:.82;
-  transform:scale(1.12);
+  filter:blur(18px) saturate(.72) brightness(1.04);
+  opacity:.42;
+  transform:scale(1.18);
+}
+.person-photo-frame::after {
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:2;
+  pointer-events:none;
+  background:radial-gradient(ellipse at center,transparent 62%,rgba(237,241,240,.2) 100%);
 }
 .person-photo {
   position:relative;
@@ -353,6 +361,8 @@ nav.main-nav a[aria-current="page"] {
   height:100%;
   object-fit:contain;
   object-position:center;
+  -webkit-mask-image:radial-gradient(ellipse 84% 88% at center,#000 88%,rgba(0,0,0,.9) 94%,transparent 100%);
+  mask-image:radial-gradient(ellipse 84% 88% at center,#000 88%,rgba(0,0,0,.9) 94%,transparent 100%);
 }
 /* ---------- Responsive Event Cards ---------- */
 .events-page .event-card-grid{
