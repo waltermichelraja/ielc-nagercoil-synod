@@ -885,14 +885,17 @@ form.contact-form {
 
 .event-slideshow__topbar{
   position:absolute;
-  top:1rem;
-  left:1rem;
-  right:1rem;
+  top:auto;
+  bottom:1rem;
+  left:50%;
+  right:auto;
+  transform:translateX(-50%);
   z-index:5;
   display:flex;
   align-items:center;
-  justify-content:space-between;
-  gap:1rem;
+  justify-content:center;
+  width:max-content;
+  max-width:calc(100% - 2rem);
   pointer-events:none;
 }
 
@@ -910,9 +913,9 @@ form.contact-form {
 .event-slideshow__dots{
   display:flex;
   align-items:center;
-  justify-content:flex-end;
+  justify-content:center;
   gap:.4rem;
-  max-width:75%;
+  max-width:100%;
   flex-wrap:wrap;
   pointer-events:auto;
 }
@@ -987,9 +990,13 @@ form.contact-form {
   }
 
   .event-slideshow__topbar{
-    top:.75rem;
-    left:.75rem;
-    right:.75rem;
+    top:auto;
+    bottom:.75rem;
+    left:50%;
+    right:auto;
+    transform:translateX(-50%);
+    width:max-content;
+    max-width:calc(100% - 1.5rem);
   }
 
   .event-slideshow__dots{
