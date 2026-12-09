@@ -336,14 +336,14 @@ nav.main-nav a[aria-current="page"] {
 .person-photo-frame::before {
   content:"";
   position:absolute;
-  inset:-18px;
+  inset:-24px;
   z-index:0;
   background-image:var(--person-photo);
   background-position:center;
   background-size:cover;
-  filter:blur(18px) saturate(.72) brightness(1.04);
-  opacity:.42;
-  transform:scale(1.18);
+  filter:blur(26px) saturate(.68) brightness(1.06);
+  opacity:.34;
+  transform:scale(1.24);
 }
 .person-photo-frame::after {
   content:"";
